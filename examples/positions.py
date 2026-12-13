@@ -8,7 +8,7 @@ This script is READ-ONLY. It computes IDs from scratch and prints the ABI call
 shapes you would send to the CTF contract. No transactions are sent; no wallet
 or funds are required.
 
-Requires: web3 >= 6.0  (pip install web3)
+Requires: web3>=7.0  (pip install "web3>=7.0")
 
 Contract address (Polygon mainnet):
     0x4D97DCd97eC945f40cF65F87097ACe5EA0476045
@@ -382,12 +382,12 @@ def main() -> None:
     print(f"    note: {redeem['note']}")
 
     print("\n" + "="*65)
-    print("To send real transactions with web3.py (v6+):")
+    print("To send real transactions with web3.py (v7+):")
     print("""
   from web3 import Web3
   from web3.middleware import ExtraDataToPOAMiddleware
 
-  w3 = Web3(Web3.HTTPProvider("https://polygon-rpc.com"))
+  w3 = Web3(Web3.HTTPProvider("https://1rpc.io/matic"))
   w3.middleware_onion.inject(ExtraDataToPOAMiddleware, layer=0)
 
   # Load the CTF ABI from Gnosis GitHub or etherscan, then:
