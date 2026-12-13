@@ -1,6 +1,8 @@
 # Conditional Tokens Primer
 
-An educational guide to the **Gnosis Conditional Tokens Framework (CTF)** — the smart contract system that powers binary prediction markets like Polymarket.
+## What it does
+
+An educational guide to the **Gnosis Conditional Tokens Framework (CTF)**, the smart contract system that powers binary prediction markets like Polymarket.
 
 > **Note:** This is a reference and educational repository, not a production service or financial advice.
 
@@ -8,23 +10,26 @@ An educational guide to the **Gnosis Conditional Tokens Framework (CTF)** — th
 
 ## Table of Contents
 
-1. [What Is the CTF?](#what-is-the-ctf)
-2. [Core Concepts](#core-concepts)
+1. [What it does](#what-it-does)
+2. [What Is the CTF?](#what-is-the-ctf)
+3. [Core Concepts](#core-concepts)
    - [Conditions](#conditions)
    - [Outcome Slots and Collections](#outcome-slots-and-collections)
    - [Position IDs](#position-ids)
-3. [The Lifecycle: Split, Merge, Redeem](#the-lifecycle-split-merge-redeem)
-4. [Binary YES/NO Market Example](#binary-yesno-market-example)
-5. [On-Chain Diagram](#on-chain-diagram)
-6. [Key Contract Functions](#key-contract-functions)
-7. [Running the Examples](#running-the-examples)
-8. [Further Reading](#further-reading)
+4. [The Lifecycle: Split, Merge, Redeem](#the-lifecycle-split-merge-redeem)
+5. [Binary YES/NO Market Example](#binary-yesno-market-example)
+6. [On-Chain Diagram](#on-chain-diagram)
+7. [Key Contract Functions](#key-contract-functions)
+8. [Running the Examples](#running-the-examples)
+9. [Current limitations](#current-limitations)
+10. [What's next](#whats-next)
+11. [Further Reading](#further-reading)
 
 ---
 
 ## What Is the CTF?
 
-The **Gnosis Conditional Tokens Framework** is a set of ERC-1155 smart contracts that let anyone create *conditional tokens* — tokens whose value depends on the outcome of a real-world event.
+The **Gnosis Conditional Tokens Framework** is a set of ERC-1155 smart contracts that let anyone create *conditional tokens*, tokens whose value depends on the outcome of a real-world event.
 
 When Polymarket creates a market like "Will the Fed cut rates in July?", it uses the CTF under the hood:
 
@@ -32,7 +37,7 @@ When Polymarket creates a market like "Will the Fed cut rates in July?", it uses
 - The CTF mints two tokens: **YES** and **NO**.
 - After the event resolves, winners redeem their tokens for USDC; losers get nothing.
 
-The CTF is permissionless and non-custodial. The oracle (resolver) only decides *who won* — the payouts happen automatically on-chain.
+The CTF is permissionless and non-custodial. The oracle (resolver) only decides *who won*. The payouts happen automatically on-chain.
 
 ---
 
@@ -54,7 +59,7 @@ conditionId = keccak256(oracle, questionId, outcomeSlotCount)
 | `questionId` | An arbitrary bytes32 identifier for the specific question |
 | `outcomeSlotCount` | Number of mutually exclusive outcomes (2 for YES/NO) |
 
-The oracle address and question ID are chosen by whoever prepares the condition. Once prepared, the condition lives on-chain forever — anyone can build a market on top of it.
+The oracle address and question ID are chosen by whoever prepares the condition. Once prepared, the condition lives on-chain forever. Anyone can build a market on top of it.
 
 > **Example:** A binary question has `outcomeSlotCount = 2`, where slot 0 = NO and slot 1 = YES (by convention on Polymarket).
 
@@ -80,13 +85,13 @@ Index set 0b10 (decimal 2) → {Slot 1} → the YES collection
 
 The bitmask is just binary: bit N is set if slot N is included in the collection.
 
-A **collection ID** is the hash that uniquely identifies one outcome collection within one condition:
+A **collection ID** uniquely identifies one outcome collection within one condition. The hash below is illustrative. Use the CTF contract's `getCollectionId` for on-chain lookups.
 
 ```
 collectionId = keccak256(conditionId, indexSet)
 ```
 
-For YES/NO this gives you two collection IDs — one for YES, one for NO.
+For YES/NO this gives you two collection IDs, one for YES, one for NO.
 
 ---
 
@@ -114,7 +119,7 @@ For a single YES/NO market you end up with two position IDs:
 
 There are three core operations:
 
-### 1. `splitPosition` — Deposit collateral, receive outcome tokens
+### 1. `splitPosition`: Deposit collateral, receive outcome tokens
 
 You deposit N USDC and receive N YES tokens *and* N NO tokens.
 
@@ -134,7 +139,7 @@ You deposit N USDC and receive N YES tokens *and* N NO tokens.
 
 At this point, `YES + NO = 1.00 USDC` in total value. The market price of YES and NO tokens fluctuates between 0 and 1 based on what traders believe the probability is.
 
-### 2. `mergePositions` — Return outcome tokens, reclaim collateral
+### 2. `mergePositions`: Return outcome tokens, reclaim collateral
 
 The reverse of split. You hand back N YES tokens *and* N NO tokens to get N USDC back. This is only possible if you hold both sides.
 
@@ -154,7 +159,7 @@ The reverse of split. You hand back N YES tokens *and* N NO tokens to get N USDC
 
 Merging is used by market makers who want to exit a full position, or by anyone who bought both sides and wants their collateral back.
 
-### 3. `redeemPositions` — Claim payout after resolution
+### 3. `redeemPositions`: Claim payout after resolution
 
 After the oracle reports the result, winners redeem their tokens for USDC.
 
@@ -191,7 +196,7 @@ Polymarket's exchange (CLOB) matches a buyer and seller. Internally:
 
 1. Liquidity providers call `splitPosition` to mint YES and NO tokens from USDC.
 2. YES tokens are sold to buyers; NO tokens are held or sold separately.
-3. The YES token trades at, say, $0.72 — implying 72% probability.
+3. The YES token trades at, say, $0.72, implying 72% probability.
 
 ### Step 3: Market resolves
 
@@ -285,7 +290,7 @@ See [`reference/ctf-interface.md`](reference/ctf-interface.md) for full signatur
 ### Prerequisites
 
 - Python 3.10+
-- `web3` library (v6 or v7)
+- `web3` library (v7)
 
 ```bash
 pip install web3
@@ -297,24 +302,33 @@ pip install web3
 python examples/positions.py
 ```
 
-This script is **read-only** — it only computes IDs and shows the call shapes. It does not send any transactions or require a funded wallet.
+This script is **read-only**. It only computes IDs and shows the call shapes. It does not send any transactions or require a funded wallet.
 
 For real transactions you would need:
-- A funded Polygon wallet with USDC
-- An approved USDC allowance to the CTF contract
+- A funded Polygon wallet with the market's collateral token (USDC.e in this example)
+- An allowance for the CTF contract to spend that collateral token
 - A private key / signer
 
 See the in-file comments for guidance.
 
 ---
 
+## Current limitations
+
+- The example uses a made-up question ID with two outcomes. You cannot pass in a real market.
+- Collection and position IDs come from a simplified hash and will not match the chain. Ask the CTF contract for real ones.
+- It prints what the split, merge and redeem calls look like. Nothing is sent, and nested collections are left out.
+
+## What's next
+
+- Add a `--question-id` flag that takes a 32-byte hex ID.
+
 ## Further Reading
 
-- [Gnosis CTF Documentation](https://docs.gnosis.io/conditionaltokens/)
+- [Gnosis CTF Documentation](https://conditional-tokens.readthedocs.io/en/latest/)
 - [Gnosis CTF GitHub](https://github.com/gnosis/conditional-tokens-contracts)
 - [Polymarket Developer Docs](https://docs.polymarket.com/)
 - [EIP-1155 Multi-Token Standard](https://eips.ethereum.org/EIPS/eip-1155)
-- [CTF Explorer](https://ctf-explorer.gnosis.io/)
 
 ---
 
